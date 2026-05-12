@@ -1,0 +1,34 @@
+{
+  "common": {
+    "search": "Kërko",
+    "cart": "Shporta",
+    "login": "Identifikohu",
+    "register": "Regjistrohu",
+    "logout": "Shkyçu",
+    "profile": "Profili",
+    "admin": "Admin",
+    "home": "Ballina",
+    "categories": "Kategoritë",
+    "featured": "Produkte të zgjedhura",
+    "addToCart": "Shto në shportë",
+    "buyNow": "Bli tani",
+    "price": "Çmimi",
+    "stock": "Stoku",
+    "outOfStock": "Nuk ka në stok",
+    "currency": "Valuta",
+    "language": "Gjuha"
+  },
+  "cart": {
+    "title": "Shporta juaj",
+    "empty": "Shporta juaj është bosh",
+    "total": "Gjithsej",
+    "checkout": "Përfundo blerjen",
+    "remove": "Hiqe"
+  },
+  "checkout": {
+    "title": "Pagesa",
+    "address": "Adresa",
+    "phone": "Telefoni",
+    "placeOrder": "Porosit"
+  }
+}
