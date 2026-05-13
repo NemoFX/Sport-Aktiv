@@ -5,7 +5,7 @@
   import { useLocale } from 'next-intl';
   import ProductCard from '@/components/products/ProductCard';
   import api from '@/lib/api';
-  import { ChevronRight, SlidersHorizontal, LayoutGrid, List } from 'lucide-react';
+  import { ChevronRight, SlidersHorizontal } from 'lucide-react';
   import Link from 'next/link';
 
   export default function CategoryClientComponent() {
