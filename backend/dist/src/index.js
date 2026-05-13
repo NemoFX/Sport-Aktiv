@@ -11,6 +11,7 @@ const products_1 = __importDefault(require("./routes/products"));
 const categories_1 = __importDefault(require("./routes/categories"));
 const orders_1 = __importDefault(require("./routes/orders"));
 const settings_1 = __importDefault(require("./routes/settings"));
+const users_1 = __importDefault(require("./routes/users"));
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const PORT = process.env.PORT || 5000;
@@ -22,6 +23,7 @@ app.use('/api/products', products_1.default);
 app.use('/api/categories', categories_1.default);
 app.use('/api/orders', orders_1.default);
 app.use('/api/settings', settings_1.default);
+app.use('/api/users', users_1.default);
 app.get('/', (req, res) => {
     res.send('SportAktiv API is running...');
 });

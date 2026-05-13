@@ -25,8 +25,30 @@ const createOrder = async (req, res) => {
                     })),
                 },
             },
-            include: { items: true },
+            include: {
+                items: {
+                    include: { product: true }
+                },
+                user: true
+            },
         });
+        // WhatsApp Notification logic
+        try {
+            const ownerPhone = "38970000000"; // Replace with actual owner phone
+            const message = `*Nova naracka na SportAktiv!*\n\n` +
+                `Od: ${order.user.name}\n` +
+                `Tel: ${order.phone}\n` +
+                `Adresa: ${order.address}\n` +
+                `Vkupno: ${order.totalMk} MKD\n\n` +
+                `Proizvodi:\n` +
+                order.items.map((item) => `- ${item.product.nameMk} (${item.variant}) x ${item.quantity}`).join('\n');
+            console.log('WhatsApp Notification (Simulated):', message);
+            // To actually send, you'd use a service like Twilio or a WhatsApp API provider
+            // const waLink = `https://wa.me/${ownerPhone}?text=${encodeURIComponent(message)}`;
+        }
+        catch (waError) {
+            console.error('Error with WhatsApp notification logic:', waError);
+        }
         res.status(201).json(order);
     }
     catch (error) {

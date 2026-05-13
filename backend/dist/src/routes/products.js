@@ -7,6 +7,8 @@ const router = (0, express_1.Router)();
 router.get('/', products_1.getProducts);
 router.get('/:id', products_1.getProduct);
 router.post('/', auth_1.authenticate, auth_1.isAdmin, products_1.createProduct);
+router.post('/bulk-delete', auth_1.authenticate, auth_1.isAdmin, products_1.bulkDeleteProducts);
+router.post('/bulk-update', auth_1.authenticate, auth_1.isAdmin, products_1.bulkUpdateProducts);
 router.put('/:id', auth_1.authenticate, auth_1.isAdmin, products_1.updateProduct);
 router.delete('/:id', auth_1.authenticate, auth_1.isAdmin, products_1.deleteProduct);
 exports.default = router;
