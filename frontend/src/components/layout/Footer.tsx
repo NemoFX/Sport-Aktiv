@@ -72,9 +72,6 @@ export default function Footer() {
               <li className="flex items-center gap-3">
                 <span className="text-red-600">E:</span> {settings.store_email || 'contact@sportaktiv.mk'}
               </li>
-              <li className="flex items-center gap-3">
-                <span className="text-red-600">T:</span> {settings.store_phone || '+389 70 000 000'}
-              </li>
               {settings.whatsapp_number && (
                 <li className="flex items-center gap-3">
                   <span className="text-red-600">WA:</span> {settings.whatsapp_number}

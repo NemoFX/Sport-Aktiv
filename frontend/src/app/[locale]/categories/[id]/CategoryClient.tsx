@@ -1,5 +1,5 @@
 import { Metadata, ResolvingMetadata } from 'next';
-import CategoryClient from './CategoryClient';
+import CategoryClient from './CategoryClientComponent';
 import { setRequestLocale } from 'next-intl/server';
 
 type Props = {
