@@ -1,5 +1,5 @@
 import { Metadata, ResolvingMetadata } from 'next';
-import CategoryClientComponent from './CategoryClientComponent';
+import CategoryClient from './CategoryClient';
 import { setRequestLocale } from 'next-intl/server';
 
 type Props = {
@@ -54,5 +54,5 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   
-  return <CategoryClientComponent />;
+  return <CategoryClient />;
 }
