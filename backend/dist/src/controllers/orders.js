@@ -3,8 +3,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateOrderStatus = exports.getAllOrders = exports.getMyOrders = exports.createOrder = void 0;
+exports.deleteOrder = exports.updateOrderStatus = exports.getAllOrders = exports.getMyOrders = exports.createOrder = void 0;
 const prisma_1 = __importDefault(require("../utils/prisma"));
+const email_1 = require("../utils/email");
 const createOrder = async (req, res) => {
     const { items, totalMk, address, phone } = req.body;
     const userId = req.user.id;
@@ -48,6 +49,13 @@ const createOrder = async (req, res) => {
         }
         catch (waError) {
             console.error('Error with WhatsApp notification logic:', waError);
+        }
+        // Send email receipt
+        try {
+            await (0, email_1.sendOrderReceipt)(order.user.email, order);
+        }
+        catch (emailError) {
+            console.error('Error sending receipt email:', emailError);
         }
         res.status(201).json(order);
     }
@@ -99,3 +107,21 @@ const updateOrderStatus = async (req, res) => {
     }
 };
 exports.updateOrderStatus = updateOrderStatus;
+const deleteOrder = async (req, res) => {
+    const { id } = req.params;
+    try {
+        // First delete order items because of foreign key constraint
+        await prisma_1.default.orderItem.deleteMany({
+            where: { orderId: String(id) }
+        });
+        await prisma_1.default.order.delete({
+            where: { id: String(id) },
+        });
+        res.json({ message: 'Order deleted successfully' });
+    }
+    catch (error) {
+        console.error('Delete order error:', error);
+        res.status(500).json({ message: 'Error deleting order' });
+    }
+};
+exports.deleteOrder = deleteOrder;

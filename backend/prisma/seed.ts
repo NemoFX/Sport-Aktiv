@@ -168,7 +168,7 @@ async function main() {
         'https://images.unsplash.com/photo-1517836357463-d25dfeac3438',
         'https://images.unsplash.com/photo-1519861531473-9200262188bf',
         'https://images.unsplash.com/photo-1560769629-975ec94e6a86',
-        'https://images.unsplash.com/photo-1597043110222-b946ebf1d773',
+        'https://images.unsplash.com/photo-1517836357463-d25dfeac3438', // Replaced broken 1597043110222
         'https://images.unsplash.com/photo-1541099649105-f69ad21f3246',
         'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f',
         'https://images.unsplash.com/photo-1539109132381-31a15b2c5a46',

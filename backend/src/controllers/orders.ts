@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
+import { sendOrderReceipt } from '../utils/email';
 
 export const createOrder = async (req: any, res: Response) => {
   const { items, totalMk, address, phone } = req.body;
@@ -48,6 +49,13 @@ export const createOrder = async (req: any, res: Response) => {
       console.error('Error with WhatsApp notification logic:', waError);
     }
 
+    // Send email receipt
+    try {
+      await sendOrderReceipt(order.user.email, order);
+    } catch (emailError) {
+      console.error('Error sending receipt email:', emailError);
+    }
+
     res.status(201).json(order);
   } catch (error) {
     console.error(error);
@@ -91,5 +99,23 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
     res.json(order);
   } catch (error) {
     res.status(500).json({ message: 'Error updating order status' });
+  }
+};
+
+export const deleteOrder = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    // First delete order items because of foreign key constraint
+    await prisma.orderItem.deleteMany({
+      where: { orderId: String(id) }
+    });
+    
+    await prisma.order.delete({
+      where: { id: String(id) },
+    });
+    res.json({ message: 'Order deleted successfully' });
+  } catch (error) {
+    console.error('Delete order error:', error);
+    res.status(500).json({ message: 'Error deleting order' });
   }
 };

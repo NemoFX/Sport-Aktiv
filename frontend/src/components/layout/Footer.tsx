@@ -10,8 +10,10 @@ export default function Footer() {
   const t = useTranslations('common');
   const locale = useLocale();
   const [settings, setSettings] = useState<any>({});
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const fetchSettings = async () => {
       try {
         const res = await api.get('/settings');
@@ -82,7 +84,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/5 pt-10 flex flex-col md:flex-row justify-between items-center text-[10px] font-black uppercase tracking-widest text-gray-500">
-          <p>© {new Date().getFullYear()} SportAktiv. Дизајнирано со страст.</p>
+          <p>© {mounted ? new Date().getFullYear() : '2026'} SportAktiv. Дизајнирано со страст.</p>
           <div className="flex gap-8 mt-6 md:mt-0">
             <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online Store</span>
             <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span> Secure Payments</span>

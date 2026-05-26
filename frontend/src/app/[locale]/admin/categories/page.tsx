@@ -4,19 +4,21 @@ import { useState, useEffect } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import api from '@/lib/api';
 import { toast } from 'react-hot-toast';
-import { Plus, Edit, Trash2, ListTree, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, ListTree, ChevronRight, Image as ImageIcon, Upload, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 export default function AdminCategories() {
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const locale = useLocale();
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     nameMk: '',
     nameSq: '',
-    parentId: ''
+    parentId: '',
+    image: ''
   });
 
   useEffect(() => {
@@ -46,10 +48,31 @@ export default function AdminCategories() {
       }
       setShowModal(false);
       setEditingCategory(null);
-      setFormData({ nameMk: '', nameSq: '', parentId: '' });
+      setFormData({ nameMk: '', nameSq: '', parentId: '', image: '' });
       fetchCategories();
     } catch (error) {
       toast.error('Грешка при зачувување');
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    try {
+      setUploading(true);
+      const res = await api.post('/upload', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setFormData({ ...formData, image: res.data.url });
+      toast.success('Сликата е прикачена');
+    } catch (error) {
+      toast.error('Грешка при прикачување');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -69,7 +92,8 @@ export default function AdminCategories() {
     setFormData({
       nameMk: category.nameMk,
       nameSq: category.nameSq,
-      parentId: category.parentId || ''
+      parentId: category.parentId || '',
+      image: category.image || ''
     });
     setShowModal(true);
   };
@@ -81,141 +105,175 @@ export default function AdminCategories() {
       <div className="space-y-8">
         <div className="flex justify-between items-end">
           <div>
-            <h1 className="text-3xl font-black uppercase italic">Менаџирање на категории</h1>
-            <p className="text-gray-500">Управувајте со структурата на вашите производи.</p>
+            <h1 className="text-3xl font-black uppercase italic tracking-tighter text-gray-900">Менаџирање на категории</h1>
+            <p className="text-gray-700 font-medium">Управувајте со структурата и сликите на вашите категории.</p>
           </div>
           <button 
-            onClick={() => { setEditingCategory(null); setFormData({ nameMk: '', nameSq: '', parentId: '' }); setShowModal(true); }}
-            className="bg-red-600 text-white px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 hover:bg-red-700 transition"
+            onClick={() => { setEditingCategory(null); setFormData({ nameMk: '', nameSq: '', parentId: '', image: '' }); setShowModal(true); }}
+            className="bg-red-600 text-white px-6 py-3 rounded-2xl font-black uppercase italic tracking-widest hover:bg-black transition-all duration-300 shadow-xl shadow-red-100 flex items-center gap-2"
           >
             <Plus size={20} />
             Додај нова категорија
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider">
-              <tr>
-                <th className="px-6 py-4">Име (MK)</th>
-                <th className="px-6 py-4">Име (SQ)</th>
-                <th className="px-6 py-4">Тип</th>
-                <th className="px-6 py-4 text-right">Акции</th>
+        <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden admin-content-area">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-gray-900 text-white">
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Слика</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Име (MK)</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Име (SQ)</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em]">Акции</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {categories.map((cat: any) => (
-                <React.Fragment key={cat.id}>
-                  <tr className="hover:bg-gray-50 transition">
-                    <td className="px-6 py-4 font-bold text-gray-900">{cat.nameMk}</td>
-                    <td className="px-6 py-4">{cat.nameSq}</td>
-                    <td className="px-6 py-4">
-                      <span className="bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
-                        Главна
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right space-x-2">
-                      <button onClick={() => handleEdit(cat)} className="p-2 text-gray-400 hover:text-blue-600 transition">
+            <tbody className="divide-y divide-gray-100 bg-white">
+              {categories.map((category: any) => (
+                <tr key={category.id} className="hover:bg-gray-50 transition-colors group">
+                  <td className="px-8 py-6">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center">
+                      {category.image ? (
+                        <img src={category.image} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <ImageIcon size={24} className="text-gray-300" />
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-8 py-6 font-black text-gray-900 uppercase italic text-sm">{category.nameMk}</td>
+                  <td className="px-8 py-6 font-black text-gray-900 uppercase italic text-sm">{category.nameSq}</td>
+                  <td className="px-8 py-6">
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => handleEdit(category)} className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all">
                         <Edit size={18} />
                       </button>
-                      <button onClick={() => handleDelete(cat.id)} className="p-2 text-gray-400 hover:text-red-600 transition">
+                      <button onClick={() => handleDelete(category.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
                         <Trash2 size={18} />
                       </button>
-                    </td>
-                  </tr>
-                  {cat.children?.map((sub: any) => (
-                    <tr key={sub.id} className="bg-gray-50/50 hover:bg-gray-50 transition">
-                      <td className="px-6 py-3 flex items-center pl-12 text-gray-600">
-                        <ChevronRight size={14} className="mr-2" />
-                        {sub.nameMk}
-                      </td>
-                      <td className="px-6 py-3 text-gray-500 italic">{sub.nameSq}</td>
-                      <td className="px-6 py-3">
-                        <span className="bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
-                          Подкатегорија
-                        </span>
-                      </td>
-                      <td className="px-6 py-3 text-right space-x-2">
-                        <button onClick={() => handleEdit(sub)} className="p-2 text-gray-400 hover:text-blue-600 transition">
-                          <Edit size={16} />
-                        </button>
-                        <button onClick={() => handleDelete(sub.id)} className="p-2 text-gray-400 hover:text-red-600 transition">
-                          <Trash2 size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </React.Fragment>
+                    </div>
+                  </td>
+                </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="p-6 border-b bg-gray-50">
-              <h2 className="text-xl font-black uppercase italic">
-                {editingCategory ? 'Уреди категорија' : 'Нова категорија'}
-              </h2>
+        {showModal && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+            <div className="bg-white rounded-[3rem] w-full max-w-2xl overflow-hidden shadow-2xl admin-content-area">
+              <div className="bg-gray-900 p-8 text-white flex justify-between items-center">
+                <h2 className="text-2xl font-black uppercase italic tracking-tighter">
+                  {editingCategory ? 'Измени категорија' : 'Нова категорија'}
+                </h2>
+                <button onClick={() => setShowModal(false)} className="p-2 hover:bg-white/10 rounded-full transition">
+                  <X size={24} />
+                </button>
+              </div>
+              
+              <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-[10px] font-black uppercase text-gray-700 mb-2 tracking-widest">Име (Македонски)</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={formData.nameMk}
+                      onChange={(e) => setFormData({ ...formData, nameMk: e.target.value })}
+                      className="w-full px-5 py-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-red-600 outline-none transition font-bold text-gray-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black uppercase text-gray-700 mb-2 tracking-widest">Име (Албански)</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={formData.nameSq}
+                      onChange={(e) => setFormData({ ...formData, nameSq: e.target.value })}
+                      className="w-full px-5 py-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-red-600 outline-none transition font-bold text-gray-900"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-gray-700 mb-2 tracking-widest">Слика на категорија</label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="relative group aspect-video rounded-3xl overflow-hidden border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center">
+                      {formData.image ? (
+                        <>
+                          <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                          <button 
+                            type="button"
+                            onClick={() => setFormData({ ...formData, image: '' })}
+                            className="absolute top-2 right-2 p-2 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition shadow-lg"
+                          >
+                            <X size={16} />
+                          </button>
+                        </>
+                      ) : (
+                        <div className="text-center">
+                          <ImageIcon size={40} className="text-gray-300 mx-auto mb-2" />
+                          <p className="text-[10px] font-black uppercase text-gray-400">Нема слика</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div className="relative">
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          disabled={uploading}
+                        />
+                        <div className={`w-full py-8 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center transition-all ${
+                          uploading ? 'bg-gray-50 border-gray-200' : 'bg-red-50/50 border-red-200 hover:border-red-600 hover:bg-red-50'
+                        }`}>
+                          {uploading ? (
+                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-red-600"></div>
+                          ) : (
+                            <>
+                              <Upload size={24} className="text-red-600 mb-2" />
+                              <span className="text-[10px] font-black uppercase text-red-600">Прикачи од компјутер</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-1">
+                        <label className="block text-[9px] font-black uppercase text-gray-400 tracking-widest">Или внеси URL линк</label>
+                        <input 
+                          type="text" 
+                          value={formData.image}
+                          onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                          placeholder="https://..."
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white text-xs font-bold text-gray-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-4 pt-4">
+                  <button 
+                    type="submit" 
+                    disabled={uploading}
+                    className="flex-grow bg-red-600 text-white py-5 rounded-2xl font-black uppercase italic tracking-widest hover:bg-black transition-all duration-300 shadow-xl shadow-red-100 disabled:opacity-50"
+                  >
+                    {editingCategory ? 'Зачувај промени' : 'Креирај категорија'}
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-10 bg-gray-100 text-gray-900 py-5 rounded-2xl font-black uppercase italic tracking-widest hover:bg-gray-200 transition-all"
+                  >
+                    Откажи
+                  </button>
+                </div>
+              </form>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-bold uppercase text-gray-700 mb-2">Име (Македонски)</label>
-                <input 
-                  type="text" 
-                  required 
-                  value={formData.nameMk}
-                  onChange={(e) => setFormData({ ...formData, nameMk: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-red-600 outline-none transition"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold uppercase text-gray-700 mb-2">Име (Албански)</label>
-                <input 
-                  type="text" 
-                  required 
-                  value={formData.nameSq}
-                  onChange={(e) => setFormData({ ...formData, nameSq: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-red-600 outline-none transition"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold uppercase text-gray-700 mb-2">Родителска категорија (Опционално)</label>
-                <select 
-                  value={formData.parentId}
-                  onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-red-600 outline-none transition bg-white"
-                >
-                  <option value="">Без родител (Главна)</option>
-                  {categories.filter((c: any) => c.id !== editingCategory?.id).map((c: any) => (
-                    <option key={c.id} value={c.id}>{c.nameMk}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex gap-4 pt-4">
-                <button 
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="flex-grow bg-gray-100 text-gray-700 py-3 rounded-xl font-bold uppercase hover:bg-gray-200 transition"
-                >
-                  Откажи
-                </button>
-                <button 
-                  type="submit"
-                  className="flex-grow bg-red-600 text-white py-3 rounded-xl font-bold uppercase hover:bg-red-700 transition shadow-lg shadow-red-100"
-                >
-                  Зачувај
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </AdminLayout>
   );
 }
-
-import React from 'react';

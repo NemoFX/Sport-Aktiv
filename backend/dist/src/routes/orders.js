@@ -8,4 +8,5 @@ router.post('/', auth_1.authenticate, orders_1.createOrder);
 router.get('/my', auth_1.authenticate, orders_1.getMyOrders);
 router.get('/all', auth_1.authenticate, auth_1.isAdmin, orders_1.getAllOrders);
 router.put('/:id/status', auth_1.authenticate, auth_1.isAdmin, orders_1.updateOrderStatus);
+router.delete('/:id', auth_1.authenticate, auth_1.isAdmin, orders_1.deleteOrder);
 exports.default = router;

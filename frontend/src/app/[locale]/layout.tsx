@@ -3,9 +3,7 @@ import { Inter } from "next/font/google";
 import "../globals.css";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { Toaster } from 'react-hot-toast';
+import ClientLayout from "@/components/layout/ClientLayout";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -30,15 +28,12 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className="h-full antialiased overflow-x-hidden">
-      <body className={`${inter.className} min-h-full flex flex-col bg-gray-50 overflow-x-hidden`}>
+    <html lang={locale} className="h-full antialiased overflow-x-hidden" suppressHydrationWarning>
+      <body className={`${inter.className} min-h-full flex flex-col bg-gray-50 overflow-x-hidden`} suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Header />
-          <main className="flex-grow">
+          <ClientLayout locale={locale} messages={messages}>
             {children}
-          </main>
-          <Footer />
-          <Toaster position="bottom-right" />
+          </ClientLayout>
         </NextIntlClientProvider>
       </body>
     </html>

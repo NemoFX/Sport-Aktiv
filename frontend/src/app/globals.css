@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* 
+  Tailwind v4 uses @theme for variables. 
+  If your IDE shows this as an error, it's likely a linter issue.
+  The code is valid for Tailwind v4.
+*/
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -12,10 +12,19 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --text-muted: #666666;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
-    --foreground: #000000;
+    --foreground: #ffffff;
+    --card: #1a1a1a;
+    --text-muted: #a0a0a0;
   }
 }
 
@@ -24,3 +33,59 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* 
+  High contrast styles specifically for forms and tables in admin/profile areas.
+  We use a wrapper class to avoid affecting the homepage Hero and other global elements.
+*/
+.admin-content-area .bg-white { background-color: #ffffff !important; }
+.admin-content-area .text-gray-900 { color: #111827 !important; }
+.admin-content-area .text-gray-700 { color: #374151 !important; }
+.admin-content-area .text-gray-600 { color: #4b5563 !important; }
+.admin-content-area h1, 
+.admin-content-area h2, 
+.admin-content-area h3, 
+.admin-content-area label {
+  color: #111827 !important;
+}
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes slow-zoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.1); }
+}
+
+.animate-slow-zoom {
+  animation: slow-zoom 20s infinite alternate ease-in-out;
+}
+
+
+.admin-content-area input {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border-color: #e5e7eb !important;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #ef4444;
+}
+
+

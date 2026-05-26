@@ -6,6 +6,8 @@ interface User {
   email: string;
   name: string;
   role: 'admin' | 'customer';
+  isVerified: boolean;
+  [key: string]: any; // Allow extra properties from backend
 }
 
 interface AuthState {

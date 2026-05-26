@@ -6,6 +6,8 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
+import { useState, useEffect } from 'react';
+import api from '@/lib/api';
 
 export default function CartPage() {
   const t = useTranslations('cart');
@@ -13,8 +15,33 @@ export default function CartPage() {
   const locale = useLocale();
   const { items, removeItem, updateQuantity, clearCart } = useCartStore();
   const { convert } = useCurrencyStore();
+  const [mounted, setMounted] = useState(false);
+  const [shopSettings, setShopSettings] = useState({
+    free_delivery_threshold: 3000,
+    paid_delivery_price: 150
+  });
+
+  useEffect(() => {
+    setMounted(true);
+    const fetchSettings = async () => {
+      try {
+        const res = await api.get('/settings');
+        setShopSettings({
+          free_delivery_threshold: parseInt(res.data.free_delivery_threshold || '3000'),
+          paid_delivery_price: parseInt(res.data.paid_delivery_price || '150')
+        });
+      } catch (error) {
+        console.error('Error fetching shop settings:', error);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   const total = items.reduce((acc, item) => acc + item.priceMk * item.quantity, 0);
+  const isFreeDelivery = total >= shopSettings.free_delivery_threshold;
+  const finalTotal = isFreeDelivery ? total : total + shopSettings.paid_delivery_price;
+
+  if (!mounted) return null;
 
   if (items.length === 0) {
     return (
@@ -94,11 +121,15 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between text-gray-900 font-bold">
                 <span>Достава</span>
-                <span className="text-green-600 font-black uppercase text-xs">Бесплатна</span>
+                {isFreeDelivery ? (
+                  <span className="text-green-600 font-black uppercase text-xs">Бесплатна</span>
+                ) : (
+                  <span className="text-gray-900 font-black italic">{convert(shopSettings.paid_delivery_price)}</span>
+                )}
               </div>
               <div className="border-t border-gray-100 pt-4 flex justify-between items-end">
                 <span className="text-lg font-black uppercase italic text-black">{t('total')}</span>
-                <span className="text-3xl font-black text-red-600 italic">{convert(total)}</span>
+                <span className="text-3xl font-black text-red-600 italic">{convert(finalTotal)}</span>
               </div>
             </div>
             <Link 

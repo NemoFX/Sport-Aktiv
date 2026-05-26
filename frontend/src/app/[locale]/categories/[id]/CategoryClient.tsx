@@ -23,14 +23,13 @@ export default function CategoryClient() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
-  
-  // New Filters
   const [saleOnly, setSaleOnly] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [availableSizes, setAvailableSizes] = useState<string[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [availableBrands, setAvailableBrands] = useState<string[]>([]);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   useEffect(() => {
     const fetchCategoryData = async () => {
@@ -179,9 +178,24 @@ export default function CategoryClient() {
       </div>
 
       <div className="container mx-auto px-4 py-12">
+        {/* Mobile Filter Toggle */}
+        <div className="lg:hidden mb-6">
+          <button 
+            onClick={() => setShowMobileFilters(!showMobileFilters)}
+            className="w-full flex items-center justify-center space-x-2 bg-black text-white py-4 rounded-2xl font-black uppercase italic tracking-tighter shadow-xl active:scale-95 transition-all"
+          >
+            <SlidersHorizontal size={20} />
+            <span>{showMobileFilters ? 'Затвори Филтри' : 'Прикажи Филтри'}</span>
+          </button>
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-12">
           {/* Filters Sidebar */}
-          <aside className="w-full lg:w-64 space-y-10">
+          <aside className={`
+            w-full lg:w-64 space-y-10 
+            ${showMobileFilters ? 'block' : 'hidden lg:block'}
+            animate-in fade-in slide-in-from-top-4 duration-300
+          `}>
             <div>
               <div className="flex items-center space-x-2 mb-6">
                 <SlidersHorizontal size={18} className="text-red-600" />

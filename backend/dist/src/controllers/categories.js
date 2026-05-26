@@ -9,7 +9,6 @@ const getCategories = async (req, res) => {
     try {
         const categories = await prisma_1.default.category.findMany({
             include: { children: true },
-            where: { parentId: null },
         });
         res.json(categories);
     }
@@ -19,10 +18,10 @@ const getCategories = async (req, res) => {
 };
 exports.getCategories = getCategories;
 const createCategory = async (req, res) => {
-    const { nameMk, nameSq, parentId } = req.body;
+    const { nameMk, nameSq, parentId, image } = req.body;
     try {
         const category = await prisma_1.default.category.create({
-            data: { nameMk, nameSq, parentId },
+            data: { nameMk, nameSq, parentId, image },
         });
         res.status(201).json(category);
     }
@@ -33,11 +32,11 @@ const createCategory = async (req, res) => {
 exports.createCategory = createCategory;
 const updateCategory = async (req, res) => {
     const { id } = req.params;
-    const { nameMk, nameSq, parentId } = req.body;
+    const { nameMk, nameSq, parentId, image } = req.body;
     try {
         const category = await prisma_1.default.category.update({
             where: { id: String(id) },
-            data: { nameMk, nameSq, parentId },
+            data: { nameMk, nameSq, parentId, image },
         });
         res.json(category);
     }

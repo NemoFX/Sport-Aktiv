@@ -103,6 +103,7 @@ export default function ProductDetailPage() {
                 src={images[selectedImage]}
                 alt={name}
                 fill
+                sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
                 priority
               />
@@ -123,7 +124,7 @@ export default function ProductDetailPage() {
                       selectedImage === idx ? 'border-red-600 shadow-md' : 'border-gray-100 hover:border-gray-300'
                     }`}
                   >
-                    <Image src={img} alt={`${name} ${idx}`} fill className="object-cover" />
+                    <Image src={img} alt={`${name} ${idx}`} fill sizes="10vw" className="object-cover" />
                   </button>
                 ))}
               </div>
